@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Class Track - Syllabus Sync</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #6dd5ed, #b021b0);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        form, .search-container {
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            width: 95%;
+            max-width: 800px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        input, textarea, select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #b021b0;
+            box-shadow: 0 0 5px rgba(176, 33, 176, 0.3);
+        }
+
+        textarea {
+            grid-column: 1 / -1;
+            resize: none;
+            height: 80px;
+        }
+
+        .button-group {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            background: #28a745;
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        button:active { transform: scale(0.95); }
+        button.search-btn { background: #007bff; }
+        button.clear-btn { background: #dc3545; }
+        button.show-btn { background: #6c757d; }
+
+        .search-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        table {
+            width: 98%;
+            max-width: 1100px;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin-top: 10px;
+        }
+
+        th, td { padding: 12px; font-size: 13px; text-align: left; }
+        th { background: #28a745; color: white; text-transform: uppercase; }
+        tr:nth-child(even) { background: #f2f2f2; }
+        tr:hover { background: #e9f5ec; }
+
+        /* Sync Alert Styling */
+        .sync-alert {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            width: 90%;
+            max-width: 700px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+
+        .unit-badge {
+            background: #007bff;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📘 Class Track & Syllabus Sync</h1>
+
+<div id="syncAlert" class="sync-alert"></div>
+
+<form id="logForm">
+    <input type="text" id="staffName" placeholder="Staff Name" required>
+    <input type="text" id="staffID" placeholder="Staff ID" required>
+    <input type="text" id="subCode" placeholder="Subject Code" required>
+    <input type="text" id="subject" placeholder="Subject (e.g. Tamil)" oninput="checkSyllabusSync()" required>
+    <input type="number" id="year" placeholder="Year" required>
+    <input type="number" id="semester" placeholder="Semester" required>
+    <input type="number" id="period" placeholder="Period" required>
+
+    <select id="department" required>
+        <option value="">Select Department</option>
+        <option value="CSE">CSE</option>
+        <option value="IT">IT</option>
+        <option value="ECE">ECE</option>
+        <option value="EEE">EEE</option>
+        <option value="BME">BME</option>
+        <option value="CIVIL">CIVIL</option>
+        <option value="AIDS">AIDS</option>
+        <option value="AIML">AIML</option>
+        <option value="CST">CST</option>
+        <option value="AGRI">AGRI</option>
+    </select>
+
+    <select id="section" onchange="checkSyllabusSync()" required>
+        <option value="">Select Section</option>
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+        <option value="D">D</option>
+    </select>
+
+    <select id="syllabusUnit" required>
+        <option value="">Current Unit Completed</option>
+        <option value="1">Unit 1</option>
+        <option value="2">Unit 2</option>
+        <option value="3">Unit 3</option>
+        <option value="4">Unit 4</option>
+        <option value="5">Unit 5</option>
+    </select>
+
+    <textarea id="logMessage" placeholder="Detailed Log Message" required></textarea>
+
+    <div class="button-group">
+        <button type="submit">➕ Add Log</button>
+        <button type="button" class="clear-btn" onclick="clearLogs()">🗑 Clear All Logs</button>
+    </div>
+</form>
+
+<div class="search-container">
+    <input type="text" id="searchSubject" placeholder="Search Subject">
+    <select id="searchSection">
+        <option value="">All Sections</option>
+        <option value="A">Section A</option>
+        <option value="B">Section B</option>
+        <option value="C">Section C</option>
+        <option value="D">Section D</option>
+    </select>
+    <button class="search-btn" onclick="searchLogs()">🔍 Search</button>
+    <button class="show-btn" onclick="displayLogs()">📑 Show All</button>
+</div>
+
+<table id="logTable">
+    <thead>
+        <tr>
+            <th>Staff Details</th>
+            <th>Sub Code</th>
+            <th>Subject</th>
+            <th>Class Info</th>
+            <th>Progress</th>
+            <th>Log Message</th>
+            <th>Timestamp</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+const logForm = document.getElementById('logForm');
+const logTable = document.getElementById('logTable').getElementsByTagName('tbody')[0];
+const syncAlert = document.getElementById('syncAlert');
+
+let logs = JSON.parse(localStorage.getItem('staffLogs')) || [];
+displayLogs();
+
+// Logic to check syllabus completion across sections
+function checkSyllabusSync() {
+    const currentSub = document.getElementById('subject').value.trim().toLowerCase();
+    const currentSec = document.getElementById('section').value;
+    
+    if (!currentSub || !currentSec) {
+        syncAlert.style.display = 'none';
+        return;
+    }
+
+    // Find latest unit completed for this subject in other sections
+    let comparison = logs.filter(l => 
+        l.subject.toLowerCase() === currentSub && 
+        l.section !== currentSec
+    );
+
+    if (comparison.length > 0) {
+        // Get the log with the highest unit number
+        let leadingClass = comparison.reduce((prev, current) => 
+            (parseInt(prev.unit) > parseInt(current.unit)) ? prev : current
+        );
+
+        syncAlert.style.display = 'block';
+        syncAlert.innerHTML = `
+            <strong>⚠️ Syllabus Pace Alert:</strong> <br>
+            ${leadingClass.subject} for <b>Section ${leadingClass.section} (${leadingClass.department})</b> 
+            is currently at <b>Unit ${leadingClass.unit}</b> (handled by ${leadingClass.staffName}). <br>
+            <em>Action: Suggest syncing pace or adjusting your lesson plan for Section ${currentSec}.</em>
+        `;
+    } else {
+        syncAlert.style.display = 'none';
+    }
+}
+
+logForm.addEventListener('submit', function(e){
+    e.preventDefault();
+
+    const log = {
+        staffName: staffName.value,
+        staffID: staffID.value,
+        subCode: subCode.value,
+        subject: subject.value,
+        year: year.value,
+        semester: semester.value,
+        period: period.value,
+        department: department.value,
+        section: section.value,
+        unit: syllabusUnit.value, // New Field
+        logMessage: logMessage.value,
+        timestamp: new Date().toLocaleString()
+    };
+
+    logs.push(log);
+    localStorage.setItem('staffLogs', JSON.stringify(logs));
+    syncAlert.style.display = 'none';
+    displayLogs();
+    logForm.reset();
+});
+
+function displayLogs(filteredLogs){
+    logTable.innerHTML = '';
+    const data = filteredLogs || logs;
+
+    // Sort by timestamp (latest first)
+    const sortedData = [...data].reverse();
+
+    sortedData.forEach(log => {
+        const row = logTable.insertRow();
+        row.insertCell(0).innerHTML = `<b>${log.staffName}</b><br><small>ID: ${log.staffID}</small>`;
+        row.insertCell(1).innerText = log.subCode;
+        row.insertCell(2).innerText = log.subject;
+        row.insertCell(3).innerHTML = `Year ${log.year} | Sem ${log.semester}<br>Sec ${log.section} | P${log.period}`;
+        row.insertCell(4).innerHTML = `<span class="unit-badge">Unit ${log.unit}</span>`;
+        row.insertCell(5).innerText = log.logMessage;
+        row.insertCell(6).innerText = log.timestamp;
+    });
+}
+
+function clearLogs(){
+    if(confirm("Are you sure you want to clear all logs? This will reset history.")){
+        logs = [];
+        localStorage.removeItem('staffLogs');
+        displayLogs();
+    }
+}
+
+function searchLogs(){
+    const subjectText = searchSubject.value.toLowerCase();
+    const sectionText = searchSection.value;
+
+    const filtered = logs.filter(log => {
+        const subjectMatch = subjectText === '' || log.subject.toLowerCase().includes(subjectText);
+        const sectionMatch = sectionText === '' || log.section === sectionText;
+        return subjectMatch && sectionMatch;
+    });
+
+    displayLogs(filtered);
+}
+</script>
+
+</body>
+</html>
